@@ -69,6 +69,7 @@ jobs:
         run: |
           chmod +x scripts/build_rom.sh
           ./scripts/build_rom.sh
+          cp /tmp/cleanyourtv/launcher/app/build/outputs/apk/release/app-release.apk dist/CleanYourTV-3.6.apk
 
       - name: Create GitHub Release
         uses: softprops/action-gh-release@v2
@@ -84,3 +85,4 @@ jobs:
           files: |
             dist/TX3Mini-ATV9-Custom-${{ inputs.rom_version }}.img
             dist/TX3Mini-ATV9-Custom-${{ inputs.rom_version }}.img.sha256
+            dist/CleanYourTV-3.6.apk
