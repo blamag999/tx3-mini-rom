@@ -1,0 +1,6 @@
+hdr_ver=1
+page_size=2048
+kernel_size=9909792
+ramdisk_size=0
+second_size=120832
+cmdline=androidboot.dtbo_idx=0 --cmdline root=/dev/mmcblk0p18 buildvariant=userdebug

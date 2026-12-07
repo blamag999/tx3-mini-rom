@@ -1,0 +1,61 @@
+# Xiaomi Mi Box S / Xiaomi TV Box S (1st, 2nd, 3rd Gen) Bluetooth Remote KeyLayout
+# Vendor ID: 0x2717 (Xiaomi Inc.)
+
+# Navigation / D-Pad
+key 103   DPAD_UP           WAKE
+key 108   DPAD_DOWN         WAKE
+key 105   DPAD_LEFT         WAKE
+key 106   DPAD_RIGHT        WAKE
+key 28    DPAD_CENTER       WAKE
+key 353   DPAD_CENTER       WAKE
+key 97    DPAD_CENTER       WAKE
+key 232   DPAD_CENTER       WAKE
+
+# Core System Keys
+key 1     BACK              WAKE
+key 158   BACK              WAKE
+key 172   HOME              WAKE
+key 102   HOME              WAKE
+key 139   MENU              WAKE
+key 127   MENU              WAKE
+key 116   POWER             WAKE
+key 142   SLEEP             WAKE
+
+# Voice / Google Assistant
+key 217   VOICE_ASSIST      WAKE
+key 582   VOICE_ASSIST      WAKE
+
+# Volume & Audio
+key 115   VOLUME_UP
+key 114   VOLUME_DOWN
+key 113   VOLUME_MUTE
+
+# Media & TV Controls
+key 164   MEDIA_PLAY_PAUSE
+key 168   MEDIA_REWIND
+key 208   MEDIA_FAST_FORWARD
+key 163   MEDIA_NEXT
+key 165   MEDIA_PREVIOUS
+key 362   GUIDE
+key 388   TV_INPUT
+key 402   CHANNEL_UP
+key 403   CHANNEL_DOWN
+key 144   SETTINGS
+
+# Number keys (if present)
+key 2     1
+key 3     2
+key 4     3
+key 5     4
+key 6     5
+key 7     6
+key 8     7
+key 9     8
+key 10    9
+key 11    0
+
+# Dedicated Shortcut Keys (Mi Box S 2nd/3rd Gen: Netflix / Prime / YouTube / Live / PatchWall)
+key 399   PROG_RED
+key 425   PROG_GREEN
+key 426   PROG_YELLOW
+key 580   ALL_APPS

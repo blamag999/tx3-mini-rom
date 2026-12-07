@@ -1,0 +1,45 @@
+# Danh sách APK/thư mục gỡ bỏ khỏi bản gốc DaiVietPDA v3.1
+# Giữ lại X-plore_v.4.21.00.apk theo yêu cầu
+
+# --- Launcher cũ (thay bằng CleanYourTV 3.6) ---
+LeanbackLauncher.apk
+TVLauncher.apk
+TVRecommendations.apk
+LauncherCustomizer.apk
+AppDrawer.apk
+
+# --- App xem TV/Phim & Kho app cũ ---
+HDPlayStore_3.1.5.apk
+Myk_ATV.apk
+myk.apk
+Tubesky.apk
+VTVcabONv1.3.6.apk
+VTVgo-TV-vn.vtv.vtvgotv-158-v2.2.10-androidtv.apk
+ZamTV_5.0.0.apk
+zamtv5.2.apk
+aptoideTVUpdate.apk
+YouTubeTV.apk
+
+# --- OTA chết (ota.daivietpda.com) ---
+OTAUpgrade.apk
+Updater.apk
+
+# --- App di động & quản lý file thừa (giữ X-plore) ---
+BasicDreams.apk
+Calculator.apk
+Camera2.apk
+FactoryTest.apk
+FileBrowser.apk
+Gallery2.apk
+
+# --- Đồng bộ, in ấn, WAP, trợ năng & screensaver thừa ---
+GoogleCalendarSyncAdapter.apk
+GoogleContactsSyncAdapter.apk
+CalendarProvider.apk
+ContactsProvider.apk
+PrintSpooler.apk
+GooglePrintRecommendationService.apk
+WAPPushManager.apk
+talkback.apk
+Backdrop.apk
+LandscapeWallpaper.apk

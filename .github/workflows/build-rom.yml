@@ -1,0 +1,122 @@
+name: Build & Release TX3 Mini ATV9 ROM
+
+on:
+  workflow_dispatch:
+    inputs:
+      rom_version:
+        description: "Version tag for release (e.g. v1.0)"
+        required: true
+        default: "v1.0"
+      low_ram_mode:
+        description: "Set ro.config.low_ram (false for 2GB RAM, true for 1GB RAM)"
+        required: true
+        default: "false"
+        type: choice
+        options:
+          - "false"
+          - "true"
+      base_rom_url:
+        description: "Direct/Google Drive URL for base ROM .img (or configure secret BASE_ROM_URL)"
+        required: false
+        default: ""
+      dualboot_rom_url:
+        description: "SlimBOX/Stock7 .img or .zip URL for SD Dual-Boot (or configure secret DUALBOOT_ROM_URL)"
+        required: false
+        default: ""
+      extra_apk_urls:
+        description: "Space-separated URLs for preinstalled user-removable APKs (or configure secret EXTRA_APK_URLS)"
+        required: false
+        default: ""
+
+jobs:
+  build-launcher:
+    runs-on: ubuntu-latest
+    steps:
+      - name: Set up Java 17
+        uses: actions/setup-java@v4
+        with:
+          distribution: temurin
+          java-version: "17"
+
+      - name: Build CleanYourTV 3.6 Launcher APK
+        run: |
+          git clone --depth 1 -b custom/launcher-v3.6 https://github.com/blamag999/cleanyourtv.git /tmp/cleanyourtv
+          cd /tmp/cleanyourtv/launcher
+          chmod +x gradlew
+          ./gradlew assembleRelease --no-daemon
+          cp app/build/outputs/apk/release/app-release.apk /tmp/CleanYourTV-3.6.apk
+
+      - name: Upload Launcher Artifact
+        uses: actions/upload-artifact@v4
+        with:
+          name: cleanyourtv-apk
+          path: /tmp/CleanYourTV-3.6.apk
+          retention-days: 1
+
+  build-rom:
+    needs: build-launcher
+    runs-on: ubuntu-latest
+    steps:
+      - name: Checkout tx3-mini-rom
+        uses: actions/checkout@v4
+
+      - name: Download Launcher Artifact
+        uses: actions/download-artifact@v4
+        with:
+          name: cleanyourtv-apk
+          path: dist
+
+      - name: Install ROM build dependencies
+        run: |
+          sudo apt-get update
+          sudo apt-get install -y android-sdk-libsparse-utils e2fsprogs attr python3-pip curl unzip file zip
+          pip3 install --no-cache-dir gdown
+
+      - name: Build & Compress Custom TX3 Mini ATV9 ROM
+        env:
+          ROM_VERSION: ${{ inputs.rom_version }}
+          LOW_RAM_MODE: ${{ inputs.low_ram_mode }}
+          BASE_ROM_URL: ${{ inputs.base_rom_url || secrets.BASE_ROM_URL }}
+          DUALBOOT_ROM_URL: ${{ inputs.dualboot_rom_url || secrets.DUALBOOT_ROM_URL }}
+          EXTRA_APK_URLS: ${{ inputs.extra_apk_urls || secrets.EXTRA_APK_URLS }}
+          LAUNCHER_APK: ${{ github.workspace }}/dist/CleanYourTV-3.6.apk
+        run: |
+          chmod +x scripts/build_rom.sh
+          ./scripts/build_rom.sh
+          zip -j "dist/TX3Mini-ATV9-Custom-${ROM_VERSION}.img.zip" "dist/TX3Mini-ATV9-Custom-${ROM_VERSION}.img"
+          rm -f "dist/TX3Mini-ATV9-Custom-${ROM_VERSION}.img" "dist/TX3Mini-ATV9-Custom-${ROM_VERSION}.img.sha256"
+          (cd dist && sha256sum "TX3Mini-ATV9-Custom-${ROM_VERSION}.img.zip" > "TX3Mini-ATV9-Custom-${ROM_VERSION}.img.zip.sha256")
+
+      - name: Upload ROM Artifact
+        uses: actions/upload-artifact@v4
+        with:
+          name: tx3-rom-dist
+          path: dist/
+          retention-days: 1
+
+  release:
+    needs: build-rom
+    runs-on: ubuntu-latest
+    permissions:
+      contents: write
+    steps:
+      - name: Download ROM Artifact
+        uses: actions/download-artifact@v4
+        with:
+          name: tx3-rom-dist
+          path: dist
+
+      - name: Create GitHub Release
+        uses: softprops/action-gh-release@v2
+        with:
+          tag_name: ${{ inputs.rom_version }}
+          name: "TX3 Mini ATV9 Custom ${{ inputs.rom_version }}"
+          body: |
+            Custom Android TV 9 ROM for Tanix TX3 Mini (S905W).
+            - Base: DaiVietPDA v3.1 (Multi-DTB p281 1G/2G, LED VFD)
+            - Optimizations: SlimBOX 9.17 & Aidan's ROM v9 (decrypted /data, Dalvik/HDMI tweaks, debloated)
+            - Launcher: CleanYourTV 3.6 (`custom/launcher-v3.6`)
+            - Remote: Xiaomi Mi Box S 4K (3rd Gen) Bluetooth KeyLayouts (`Vendor_2717`)
+          files: |
+            dist/TX3Mini-ATV9-Custom-${{ inputs.rom_version }}.img.zip
+            dist/TX3Mini-ATV9-Custom-${{ inputs.rom_version }}.img.zip.sha256

@@ -1,0 +1,14 @@
+# Danh sách Product ID của Remote Bluetooth Xiaomi (Vendor 2717)
+# Bao gồm các đời Mi Box / Mi Box S / Xiaomi TV Box S 2nd & 3rd Gen (XMRM-*)
+2717
+3144
+3200
+32b0
+32b2
+32b4
+32b8
+32b9
+32ba
+32bc
+32bd
+32bf
