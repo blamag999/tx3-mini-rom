@@ -1,0 +1,14 @@
+# TX3 Mini (S905W) boot-time I/O and memory optimizations
+
+on property:sys.boot_completed=1
+    # Reduce eMMC/NAND wear and improve responsiveness
+    write /proc/sys/vm/swappiness 60
+    write /proc/sys/vm/vfs_cache_pressure 100
+    write /sys/block/mmcblk0/queue/scheduler noop
+    write /sys/block/mmcblk0/queue/read_ahead_kb 256
+    write /sys/block/mmcblk1/queue/read_ahead_kb 512
+
+    # Speed up UI animations on S905W
+    exec - system system -- /system/bin/settings put global window_animation_scale 0.5
+    exec - system system -- /system/bin/settings put global transition_animation_scale 0.5
+    exec - system system -- /system/bin/settings put global animator_duration_scale 0.5

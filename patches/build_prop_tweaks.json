@@ -1,0 +1,38 @@
+{
+  "system": {
+    "ro.build.display.id": "TX3 MINI ATV9 Custom",
+    "persist.sys.country": "VN",
+    "persist.sys.language": "vi",
+    "persist.sys.timezone": "Asia/Ho_Chi_Minh",
+    "persist.sys.window_animation_scale": "0.5",
+    "persist.sys.transition_animation_scale": "0.5",
+    "persist.sys.animator_duration_scale": "0.5"
+  },
+  "vendor": {
+    "ro.build.display.id": "TX3 MINI ATV9 Custom",
+    "ro.product.ota.host": "",
+    "persist.vendor.media.bootvideo": "0",
+    "ro.vendor.platform.is.tv": "1",
+    "ro.vendor.platform.has.mbxuimode": "true",
+    "ro.vendor.platform.has.realoutputmode": "true",
+    "ro.vendor.platform.need.display.hdmicec": "true",
+    "ro.vendor.platform.disable.audiorawout": "false",
+    "ro.vendor.platform.support.dolby": "true",
+    "ro.vendor.platform.support.dts": "true",
+    "persist.sys.app.rotation": "force_land",
+    "persist.sys.hdmi.cec_enable": "true",
+    "persist.sys.hdmi.keep_awake": "false",
+    "persist.sys.noise_reduction": "0",
+    "persist.sys.media.avsync": "true",
+    "persist.sys.dts.edid": "false",
+    "ro.config.media_vol_steps": "15",
+    "ro.config.media_vol_default": "12",
+    "dalvik.vm.heapstartsize": "4m",
+    "dalvik.vm.heapgrowthlimit": "160m",
+    "dalvik.vm.heapsize": "224m",
+    "dalvik.vm.heaptargetutilization": "0.75",
+    "dalvik.vm.heapminfree": "512k",
+    "dalvik.vm.heapmaxfree": "4m",
+    "dalvik.vm.jit.codecachesize": "0"
+  }
+}
