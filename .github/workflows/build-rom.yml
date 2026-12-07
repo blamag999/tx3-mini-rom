@@ -26,7 +26,7 @@ on:
       extra_apk_urls:
         description: "Space-separated URLs for preinstalled user-removable APKs (e.g. Phim4K Full)"
         required: false
-        default: ""
+        default: "https://drive.google.com/file/d/1bUw9OtaZZKkJnTsDMx2n0-tpgeCOLweO/view?usp=sharing"
 
 jobs:
   build-rom:
