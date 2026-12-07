@@ -7,10 +7,58 @@ OUT_DIR="${OUT_DIR:-$REPO_ROOT/dist}"
 
 BASE_GDRIVE_ID="${BASE_GDRIVE_ID:-10Cw4qx4wpArv-1jOUwWrqQVev6Ins2-a}"
 BASE_ROM_URL="${BASE_ROM_URL:-}"
-DUALBOOT_ROM_URL="${DUALBOOT_ROM_URL:-}"
+DUALBOOT_ROM_URL="${DUALBOOT_ROM_URL:-https://disk.yandex.ru/d/y_bNt_mObfUcOg/sbx_tx3mini_9012p_atv_9_21.zip}"
 LAUNCHER_APK="${LAUNCHER_APK:-}"
 ROM_VERSION="${ROM_VERSION:-v1.0}"
 LOW_RAM_MODE="${LOW_RAM_MODE:-false}"
+
+download_rom_file() {
+    local url="$1"
+    local dest_img="$2"
+    local tmp_dl="$WORK_DIR/dl_$(basename "$dest_img")"
+
+    if [[ "$url" =~ ^https?://disk\.yandex\.ru/d/([^/]+)/(.+)$ ]]; then
+        local pub_url="https://disk.yandex.ru/d/${BASH_REMATCH[1]}"
+        local ypath="/${BASH_REMATCH[2]}"
+        local href
+        href=$(python3 -c "
+import json, sys, urllib.parse, urllib.request
+api = 'https://cloud-api.yandex.net/v1/disk/public/resources/download?' + urllib.parse.urlencode({'public_key': sys.argv[1], 'path': sys.argv[2]})
+with urllib.request.urlopen(api) as r:
+    print(json.load(r)['href'])
+" "$pub_url" "$ypath")
+        curl -L --fail -o "$tmp_dl" "$href"
+    elif [[ "$url" =~ ^https?://disk\.yandex\.ru/d/([^/?]+)$ ]]; then
+        local href
+        href=$(python3 -c "
+import json, sys, urllib.parse, urllib.request
+api = 'https://cloud-api.yandex.net/v1/disk/public/resources/download?' + urllib.parse.urlencode({'public_key': sys.argv[1]})
+with urllib.request.urlopen(api) as r:
+    print(json.load(r)['href'])
+" "$url")
+        curl -L --fail -o "$tmp_dl" "$href"
+    else
+        curl -L --fail -o "$tmp_dl" "$url"
+    fi
+
+    # Extract if downloaded file is a .zip archive
+    if file "$tmp_dl" | grep -qi "Zip archive"; then
+        local unzip_dir="$WORK_DIR/unzip_$(basename "$dest_img")"
+        mkdir -p "$unzip_dir"
+        unzip -o "$tmp_dl" -d "$unzip_dir"
+        rm -f "$tmp_dl"
+        local found_img
+        found_img=$(find "$unzip_dir" -type f -iname '*.img' | head -n 1)
+        if [[ -z "$found_img" ]]; then
+            echo "Error: No .img found inside downloaded zip from $url" >&2
+            exit 1
+        fi
+        mv "$found_img" "$dest_img"
+        rm -rf "$unzip_dir"
+    else
+        mv "$tmp_dl" "$dest_img"
+    fi
+}
 
 rm -rf "$WORK_DIR"
 mkdir -p "$WORK_DIR/unpacked" "$WORK_DIR/mnt_system" "$WORK_DIR/mnt_vendor" "$WORK_DIR/mnt_product" "$OUT_DIR"
@@ -31,10 +79,10 @@ rm -f "$BASE_IMG"
 UNPACKED="$WORK_DIR/unpacked"
 
 if [[ -n "$DUALBOOT_ROM_URL" ]]; then
-    echo ">>> Downloading Dual-Boot reference ROM for U-Boot replacement..."
+    echo ">>> Downloading Dual-Boot reference ROM (SlimBOX) for U-Boot replacement..."
     DB_IMG="$WORK_DIR/dualboot_ref.img"
     mkdir -p "$WORK_DIR/unpacked_db"
-    curl -L --fail -o "$DB_IMG" "$DUALBOOT_ROM_URL"
+    download_rom_file "$DUALBOOT_ROM_URL" "$DB_IMG"
     python3 "$REPO_ROOT/scripts/aml_img_tool.py" unpack "$DB_IMG" "$WORK_DIR/unpacked_db"
     rm -f "$DB_IMG"
     for f in bootloader.PARTITION DDR.USB UBOOT.USB aml_sdc_burn.UBOOT; do

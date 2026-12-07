@@ -20,9 +20,9 @@ on:
         required: false
         default: ""
       dualboot_rom_url:
-        description: "Optional direct URL for SlimBOX/Stock7 .img to replace U-Boot for SD Dual-Boot"
+        description: "SlimBOX/Stock7 .img or .zip URL to replace U-Boot for SD Dual-Boot (empty = keep base)"
         required: false
-        default: ""
+        default: "https://disk.yandex.ru/d/y_bNt_mObfUcOg/sbx_tx3mini_9012p_atv_9_21.zip"
 
 jobs:
   build-rom:
@@ -51,7 +51,7 @@ jobs:
       - name: Install ROM build dependencies
         run: |
           sudo apt-get update
-          sudo apt-get install -y android-sdk-libsparse-utils e2fsprogs attr python3-pip curl
+          sudo apt-get install -y android-sdk-libsparse-utils e2fsprogs attr python3-pip curl unzip file
           pip3 install --no-cache-dir gdown
 
       - name: Build Custom TX3 Mini ATV9 ROM
