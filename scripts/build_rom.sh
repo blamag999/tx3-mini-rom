@@ -38,6 +38,11 @@ with urllib.request.urlopen(api) as r:
     print(json.load(r)['href'])
 " "$url")
         curl -L --fail -o "$tmp_dl" "$href"
+    elif [[ "$url" =~ ^gdrive://(.+)$ ]]; then
+        echo ">>> Downloading from Google Drive (${BASH_REMATCH[1]})..."
+        gdown "${BASH_REMATCH[1]}" -O "$tmp_dl"
+    elif [[ "$url" =~ drive\.google\.com ]]; then
+        gdown "$url" -O "$tmp_dl"
     else
         curl -L --fail -o "$tmp_dl" "$url"
     fi
@@ -67,10 +72,9 @@ mkdir -p "$WORK_DIR/unpacked" "$WORK_DIR/mnt_system" "$WORK_DIR/mnt_vendor" "$WO
 BASE_IMG="$WORK_DIR/base_daivietpda.img"
 if [[ -n "$BASE_ROM_URL" ]]; then
     echo ">>> Downloading Base ROM from custom URL..."
-    curl -L --fail -o "$BASE_IMG" "$BASE_ROM_URL"
+    download_rom_file "$BASE_ROM_URL" "$BASE_IMG"
 else
-    echo ">>> Downloading Base ROM (DaiVietPDA) from Google Drive ($BASE_GDRIVE_ID)..."
-    gdown --id "$BASE_GDRIVE_ID" -O "$BASE_IMG"
+    download_rom_file "gdrive://$BASE_GDRIVE_ID" "$BASE_IMG"
 fi
 
 echo ">>> Unpacking Amlogic Upgrade Image..."
@@ -210,7 +214,7 @@ if [[ -n "$EXTRA_APK_URLS" ]]; then
     for url in $EXTRA_APK_URLS; do
         dl_apk="$WORK_DIR/extra_${idx}.apk"
         if [[ "$url" =~ drive\.google\.com ]]; then
-            gdown --fuzzy "$url" -O "$dl_apk"
+            gdown "$url" -O "$dl_apk"
         else
             curl -L --fail -o "$dl_apk" "$url"
         fi
