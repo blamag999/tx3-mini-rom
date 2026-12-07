@@ -9,3 +9,4 @@
 - **Removable Preinstalls:** Put user-removable APKs in `/vendor/preinstall/` and install once at boot via `pm install -r`.
 - **Amlogic v2 Pack:** Use `scripts/aml_img_tool.py` to update `VERIFY` SHA1 and CRC32.
 - **Modular CI & Release:** Split `.github/workflows/build-rom.yml` into `build-launcher` -> `build-rom` -> `release` for **Re-run failed jobs**. Release `.img.zip` + `.sha256` only (no standalone APKs).
+- **Token-Optimized Docs:** Keep `AGENTS.md`, `README.md`, and `docs/*` concise (tables/bullets, zero fluff, no duplicate prose) to minimize token usage.
