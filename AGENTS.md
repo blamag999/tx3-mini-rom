@@ -2,9 +2,10 @@
 
 Tài liệu này quy định nguyên tắc phát triển và vận hành cho dự án ROM TX3 Mini (Amlogic S905W).
 
-## 1. Nguyên tắc chung
+## 1. Nguyên tắc chung & Bảo mật
 - **Nghiên cứu & duyệt trước khi build:** Mọi thay đổi lớn về phân vùng, bootloader, hoặc danh sách ứng dụng cần được đánh giá tương thích trước khi chạy build ROM.
-- **Không commit file nhị phân lớn vào Git:** Không đẩy file `.img`, `.zip`, `.apk` vượt quá giới hạn GitHub (`100 MB`) vào repository. Sử dụng liên kết tải ngoài (Google Drive / Yandex Disk) trong script/workflow và phát hành thành phẩm qua **GitHub Releases**.
+- **Lưu toàn bộ link tải vào GitHub Secrets:** Tuyệt đối **không** ghi cứng (hardcode) link tải Google Drive, Yandex Disk hoặc URL chứa tài nguyên riêng tư vào mã nguồn, tài liệu hay lịch sử Git. Mọi link nguồn (`BASE_ROM_URL`, `DUALBOOT_ROM_URL`, `EXTRA_APK_URLS`) phải được lưu trong **GitHub Repository Secrets** (hoặc truyền qua `workflow_dispatch` inputs lúc chạy).
+- **Không commit file nhị phân lớn vào Git:** Không đẩy file `.img`, `.zip`, `.apk` vượt quá giới hạn GitHub (`100 MB`) vào repository. Phát hành thành phẩm qua **GitHub Releases**.
 - **Luôn kiểm tra kiến trúc ABI:** TX3 Mini ATV9 chạy hệ điều hành 32-bit (`armeabi-v7a`). Mọi APK tích hợp sẵn bắt buộc phải có thư viện `armeabi-v7a` (không dùng APK chỉ có `arm64-v8a`).
 
 ## 2. Quy tắc sửa đổi ROM (`ext4` & Amlogic v2)
