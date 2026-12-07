@@ -1,18 +1,30 @@
-# TX3 Mini (S905W) boot-time I/O, memory, NTP, screensaver, and log optimizations
+# TX3 Mini (S905W) boot-time I/O, CPU, network, memory, NTP, screensaver, and preinstall optimizations
 
 on early-init
     setprop persist.logd.size 64K
 
 on property:sys.boot_completed=1
-    # Reduce eMMC/NAND wear and improve responsiveness
+    # Reduce eMMC/NAND wear and improve I/O responsiveness
     write /proc/sys/vm/swappiness 60
     write /proc/sys/vm/vfs_cache_pressure 100
+    write /proc/sys/vm/dirty_ratio 15
+    write /proc/sys/vm/dirty_background_ratio 5
+    write /proc/sys/net/ipv4/tcp_fastopen 3
     write /sys/block/mmcblk0/queue/scheduler noop
     write /sys/block/mmcblk0/queue/read_ahead_kb 256
     write /sys/block/mmcblk1/queue/read_ahead_kb 512
 
+    # Tune CPU interactive governor for snappier S905W UI response
+    write /sys/devices/system/cpu/cpufreq/interactive/go_hispeed_load 75
+
     # Reduce background crash/dropbox logging to eMMC
     exec - system system -- /system/bin/settings put global dropbox_max_files 10
+
+    # Network & TV Box experience tweaks
+    exec - system system -- /system/bin/settings put global wifi_sleep_policy 2
+    exec - system system -- /system/bin/settings put global verifier_verify_adb_installs 0
+    exec - system system -- /system/bin/settings put system screen_off_timeout 1800000
+    exec - system system -- /system/bin/settings put system sound_effects_enabled 0
 
     # Sync Vietnam NTP server for LedStatus VFD clock & system time
     exec - system system -- /system/bin/settings put global ntp_server vn.pool.ntp.org
@@ -24,3 +36,8 @@ on property:sys.boot_completed=1
     exec - system system -- /system/bin/settings put global window_animation_scale 0.5
     exec - system system -- /system/bin/settings put global transition_animation_scale 0.5
     exec - system system -- /system/bin/settings put global animator_duration_scale 0.5
+
+# One-time preinstall of user-removable APKs from /vendor/preinstall into /data/app
+on property:sys.boot_completed=1 && property:persist.tx3.preinstalled=
+    exec - root root -- /system/bin/sh -c "for f in /vendor/preinstall/*.apk; do [ -f \"$f\" ] && pm install -r \"$f\"; done"
+    setprop persist.tx3.preinstalled 1

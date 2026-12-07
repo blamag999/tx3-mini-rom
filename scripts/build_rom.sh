@@ -8,6 +8,7 @@ OUT_DIR="${OUT_DIR:-$REPO_ROOT/dist}"
 BASE_GDRIVE_ID="${BASE_GDRIVE_ID:-10Cw4qx4wpArv-1jOUwWrqQVev6Ins2-a}"
 BASE_ROM_URL="${BASE_ROM_URL:-}"
 DUALBOOT_ROM_URL="${DUALBOOT_ROM_URL:-https://disk.yandex.ru/d/y_bNt_mObfUcOg/sbx_tx3mini_9012p_atv_9_21.zip}"
+EXTRA_APK_URLS="${EXTRA_APK_URLS:-}"
 LAUNCHER_APK="${LAUNCHER_APK:-}"
 ROM_VERSION="${ROM_VERSION:-v1.0}"
 LOW_RAM_MODE="${LOW_RAM_MODE:-false}"
@@ -103,7 +104,7 @@ convert_and_mount() {
     e2fsck -f -y "$rimg" || true
     # Ensure enough free space for CleanYourTV APK / keylayouts before mounting
     if [[ "$part" == "vendor" ]]; then
-        resize2fs "$rimg" 350M || true
+        resize2fs "$rimg" 600M || true
     fi
     sudo mount -o loop,rw "$rimg" "$mnt"
 }
@@ -198,6 +199,29 @@ sudo cp "$REPO_ROOT/overlays/vendor/etc/init/init.tx3_opt.rc" "$INIT_DIR/init.tx
 sudo chmod 0644 "$INIT_DIR/init.tx3_opt.rc"
 sudo setfattr -n security.selinux -v "$RC_CTX" "$INIT_DIR/init.tx3_opt.rc" || true
 echo ">>> Installed init.tx3_opt.rc"
+
+# Install optional user-removable preinstall APKs into /vendor/preinstall
+if [[ -n "$EXTRA_APK_URLS" ]]; then
+    PRE_DIR="$WORK_DIR/mnt_vendor/preinstall"
+    sudo mkdir -p "$PRE_DIR"
+    sudo chmod 0755 "$PRE_DIR"
+    sudo setfattr -n security.selinux -v "u:object_r:vendor_file:s0" "$PRE_DIR" || true
+    idx=1
+    for url in $EXTRA_APK_URLS; do
+        dl_apk="$WORK_DIR/extra_${idx}.apk"
+        if [[ "$url" =~ drive\.google\.com ]]; then
+            gdown --fuzzy "$url" -O "$dl_apk"
+        else
+            curl -L --fail -o "$dl_apk" "$url"
+        fi
+        sudo cp "$dl_apk" "$PRE_DIR/app_${idx}.apk"
+        sudo chmod 0644 "$PRE_DIR/app_${idx}.apk"
+        sudo setfattr -n security.selinux -v "u:object_r:vendor_file:s0" "$PRE_DIR/app_${idx}.apk" || true
+        rm -f "$dl_apk"
+        echo ">>> Added preinstall APK #$idx from $url"
+        idx=$((idx + 1))
+    done
+fi
 
 sync
 cleanup_mounts

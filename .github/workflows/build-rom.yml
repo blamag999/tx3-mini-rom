@@ -23,6 +23,10 @@ on:
         description: "SlimBOX/Stock7 .img or .zip URL to replace U-Boot for SD Dual-Boot (empty = keep base)"
         required: false
         default: "https://disk.yandex.ru/d/y_bNt_mObfUcOg/sbx_tx3mini_9012p_atv_9_21.zip"
+      extra_apk_urls:
+        description: "Space-separated URLs for preinstalled user-removable APKs (e.g. Phim4K Full)"
+        required: false
+        default: ""
 
 jobs:
   build-rom:
@@ -60,6 +64,7 @@ jobs:
           LOW_RAM_MODE: ${{ inputs.low_ram_mode }}
           BASE_ROM_URL: ${{ inputs.base_rom_url }}
           DUALBOOT_ROM_URL: ${{ inputs.dualboot_rom_url }}
+          EXTRA_APK_URLS: ${{ inputs.extra_apk_urls }}
           LAUNCHER_APK: /tmp/cleanyourtv/launcher/app/build/outputs/apk/release/app-release.apk
         run: |
           chmod +x scripts/build_rom.sh
