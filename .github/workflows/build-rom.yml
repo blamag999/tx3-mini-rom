@@ -70,6 +70,8 @@ jobs:
           chmod +x scripts/build_rom.sh
           ./scripts/build_rom.sh
           cp /tmp/cleanyourtv/launcher/app/build/outputs/apk/release/app-release.apk dist/CleanYourTV-3.6.apk
+          zip -j "dist/TX3Mini-ATV9-Custom-${{ inputs.rom_version }}.img.zip" "dist/TX3Mini-ATV9-Custom-${{ inputs.rom_version }}.img"
+          (cd dist && sha256sum "TX3Mini-ATV9-Custom-${{ inputs.rom_version }}.img.zip" > "TX3Mini-ATV9-Custom-${{ inputs.rom_version }}.img.zip.sha256")
 
       - name: Create GitHub Release
         uses: softprops/action-gh-release@v2
@@ -83,6 +85,6 @@ jobs:
             - Launcher: CleanYourTV 3.6 (`custom/launcher-v3.6`)
             - Remote: Xiaomi Mi Box S 4K (3rd Gen) Bluetooth KeyLayouts (`Vendor_2717`)
           files: |
-            dist/TX3Mini-ATV9-Custom-${{ inputs.rom_version }}.img
-            dist/TX3Mini-ATV9-Custom-${{ inputs.rom_version }}.img.sha256
+            dist/TX3Mini-ATV9-Custom-${{ inputs.rom_version }}.img.zip
+            dist/TX3Mini-ATV9-Custom-${{ inputs.rom_version }}.img.zip.sha256
             dist/CleanYourTV-3.6.apk
