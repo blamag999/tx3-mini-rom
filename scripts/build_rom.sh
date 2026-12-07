@@ -130,12 +130,13 @@ sudo python3 "$REPO_ROOT/scripts/apply_patches.py" \
     --debloat "$REPO_ROOT/patches/debloat_list.txt" \
     --low-ram "$LOW_RAM_MODE"
 
-# Install CleanYourTV 3.6 APK into system/priv-app
+# Install CleanYourTV 3.6 APK into system/priv-app + privapp-permissions whitelist
+SYS_ROOT="$WORK_DIR/mnt_system/system"
+if [[ ! -d "$SYS_ROOT/priv-app" ]]; then
+    SYS_ROOT="$WORK_DIR/mnt_system"
+fi
+
 if [[ -n "$LAUNCHER_APK" && -f "$LAUNCHER_APK" ]]; then
-    SYS_ROOT="$WORK_DIR/mnt_system/system"
-    if [[ ! -d "$SYS_ROOT/priv-app" ]]; then
-        SYS_ROOT="$WORK_DIR/mnt_system"
-    fi
     TARGET_APP_DIR="$SYS_ROOT/priv-app/CleanYourTV"
     sudo mkdir -p "$TARGET_APP_DIR"
     sudo cp "$LAUNCHER_APK" "$TARGET_APP_DIR/CleanYourTV.apk"
@@ -144,6 +145,27 @@ if [[ -n "$LAUNCHER_APK" && -f "$LAUNCHER_APK" ]]; then
     sudo setfattr -n security.selinux -v "u:object_r:system_file:s0" "$TARGET_APP_DIR" "$TARGET_APP_DIR/CleanYourTV.apk" || true
     echo ">>> Installed CleanYourTV.apk to $TARGET_APP_DIR"
 fi
+
+# Install CleanYourTV privapp-permissions whitelist
+PERM_DIR="$SYS_ROOT/etc/permissions"
+if [[ -d "$PERM_DIR" ]]; then
+    sudo cp "$REPO_ROOT/overlays/system/etc/permissions/privapp-permissions-cleanyourtv.xml" \
+        "$PERM_DIR/privapp-permissions-cleanyourtv.xml"
+    sudo chmod 0644 "$PERM_DIR/privapp-permissions-cleanyourtv.xml"
+    sudo setfattr -n security.selinux -v "u:object_r:system_file:s0" "$PERM_DIR/privapp-permissions-cleanyourtv.xml" || true
+    echo ">>> Installed privapp-permissions-cleanyourtv.xml"
+fi
+
+# Install ad-blocking & telemetry hosts file
+HOSTS_DEST="$SYS_ROOT/etc/hosts"
+HOSTS_CTX="u:object_r:system_file:s0"
+if [[ -f "$HOSTS_DEST" ]]; then
+    HOSTS_CTX=$(getfattr -n security.selinux --only-values "$HOSTS_DEST" 2>/dev/null | tr -d '\0' || echo "u:object_r:system_file:s0")
+fi
+sudo cp "$REPO_ROOT/overlays/system/etc/hosts" "$HOSTS_DEST"
+sudo chmod 0644 "$HOSTS_DEST"
+sudo setfattr -n security.selinux -v "$HOSTS_CTX" "$HOSTS_DEST" || true
+echo ">>> Installed custom /system/etc/hosts"
 
 # Install Xiaomi Mi Box S Bluetooth Remote KeyLayouts (Vendor_2717)
 KL_DIR="$WORK_DIR/mnt_vendor/usr/keylayout"

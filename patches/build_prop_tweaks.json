@@ -4,6 +4,8 @@
     "persist.sys.country": "VN",
     "persist.sys.language": "vi",
     "persist.sys.timezone": "Asia/Ho_Chi_Minh",
+    "persist.sys.ntp_server": "vn.pool.ntp.org",
+    "persist.logd.size": "64K",
     "persist.sys.window_animation_scale": "0.5",
     "persist.sys.transition_animation_scale": "0.5",
     "persist.sys.animator_duration_scale": "0.5"
